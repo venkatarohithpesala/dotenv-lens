@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 - Unreleased
+## 0.3.0 - 2026-12-29
 
 - Warn when `process.env.NAME` is used in code but `NAME` is not set in the nearest env files. The warning says where it looked and whether the template lists the key.
 - Add quick fixes on the warning: add the key to `.env`, add it to `.env.example`, or ignore it.
