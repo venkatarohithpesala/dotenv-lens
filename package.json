@@ -18,17 +18,23 @@
     "vscode": "^1.85.0"
   },
   "categories": [
+    "Linters",
     "Other"
   ],
   "keywords": [
     "env",
+    ".env",
     "dotenv",
+    "env file",
+    "environment variables",
+    "process.env",
+    "missing variables",
+    "hover",
     "compare",
     "diff",
-    "hover",
-    "environment variables",
-    "missing variables",
-    "process.env"
+    "env example",
+    "quick fix",
+    "monorepo"
   ],
   "main": "./dist/extension.js",
   "activationEvents": [

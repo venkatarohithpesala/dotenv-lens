@@ -1,63 +1,40 @@
 # DotEnv Lens
 
-See your `.env` values without leaving your code, and catch missing variables before they break your app.
+Catch missing `.env` variables in your code, see their values on hover, and compare a `.env` with its template.
 
-- **Warnings** for variables that your code uses but your `.env` files do not set, with one-click fixes.
+- **Warnings** under `process.env.NAME` when `NAME` is not set, with one-click fixes.
 - **Hover** over `process.env.NAME` to see its value.
-- **Compare** your `.env` with its template to find missing, extra, and empty keys.
+- **Compare** your `.env` with `.env.example` to find missing, extra, and empty keys.
 
 ![DotEnv Lens warning and quick fix demo](images/warning-demo.gif)
 
+## Install
+
+Search for **DotEnv Lens** in the Extensions view, or run `ext install venkatarohithpesala.dotenv-lens` from the command palette (Ctrl+P). It works in JavaScript and TypeScript files, including JSX and TSX.
+
+## Missing variable warnings
+
+When your code uses a variable that your `.env` files do not set, a yellow warning appears under its name. Press Ctrl+. (Cmd+. on macOS) or click the lightbulb to fix it:
+
+- **Add NAME to .env**: adds `NAME=` to your env file and saves it.
+- **Add NAME to .env.example**: shown when your template does not list it yet.
+- **Ignore NAME in DotEnv Lens**: no more warnings for that key.
+
+Warnings only appear when an env file exists nearby. Common system keys such as `NODE_ENV`, `CI`, and `PATH` are ignored.
+
 ## Hover over process.env
 
-In JavaScript and TypeScript files (including JSX and TSX), hover over `process.env.NAME`, `process.env['NAME']`, or `process.env["NAME"]` to see its value and the file it came from.
+Hover over `process.env.NAME` (or `process.env['NAME']`) to see its value and the file it came from. Empty values show a warning, and keys that are not set show an error.
 
 ![DotEnv Lens hover demo](images/hover-demo.gif)
 
-- Values come from the env files nearest to your code: the folder of the file you are editing first, then the folders above it, up to the folder you opened. In each folder, `.env.local` comes first, then `.env`, then files such as `.env.development`.
-- An empty value shows a warning, and a key that is not set shows an error, in your theme's colors.
-- When a key is missing, the hover also tells you if your template lists it.
-
-The full value is shown. If you share your screen or record a demo, turn on masking. It hides keys containing `KEY`, `SECRET`, `TOKEN`, `PASSWORD`, and similar words, plus passwords inside connection URLs such as `postgres://user:********@host/db`.
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `dotenvlens.maskSecrets` | `false` | Set to `true` to mask secret-looking values in the hover. |
-
-## Warnings for missing variables
-
-When your code uses `process.env.NAME` and `NAME` is not set in the nearest env files, a yellow warning appears under the name. The message says where it looked, and whether your template lists the key.
-
-Press Ctrl+. (Cmd+. on macOS) on the warning, or click the lightbulb, for a quick fix:
-
-- **Add NAME to .env** adds the line `NAME=` to your env file and saves it.
-- **Add NAME to .env.example** appears when the template does not list the key yet.
-- **Ignore NAME in DotEnv Lens** stops warnings for that key.
-
-To avoid false alarms, warnings only appear when an env file exists nearby. Keys that your system or CI usually provides (`NODE_ENV`, `CI`, `TZ`, `HOME`, `PATH`, `PWD`, `USER`, `HOSTNAME`) are ignored by default.
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `dotenvlens.diagnostics.enabled` | `true` | Set to `false` to turn the warnings off. |
-| `dotenvlens.ignoredKeys` | the list above | Keys that never get a warning. Setting it replaces the default list. The Ignore quick fix adds to it in your user settings. |
+Sharing your screen? Turn on `dotenvlens.maskSecrets` to hide values of keys like `API_KEY` or `SECRET`, and passwords inside connection URLs.
 
 ## Compare .env with its template
 
+Run **DotEnv Lens: Compare .env with template** from the command palette (Ctrl+Shift+P), or right-click an env file. The report opens in the **DotEnv Lens** output panel and lists key names only, never values.
+
 ![DotEnv Lens compare demo](images/demo.gif)
-
-Open a folder that has a `.env` file and a template, then do one of these:
-
-- Press Ctrl+Shift+P (Cmd+Shift+P on macOS) and run **DotEnv Lens: Compare .env with template**.
-- Right-click an env or template file and choose **DotEnv Lens: Compare .env with template**.
-
-The report opens in the **DotEnv Lens** output panel. It shows:
-
-- **Missing:** in the template, not in your `.env`
-- **Extra:** in your `.env`, not in the template
-- **Empty:** in your `.env`, but with no value
-- **Duplicates:** defined more than once (the last one wins)
-
-The report shows key names only. Values are never printed in it.
 
 ```
 DotEnv Lens: .env vs .env.example
@@ -73,7 +50,22 @@ Empty in .env (1)
   API_KEY
 ```
 
-## Files it finds
+Duplicate keys are listed too. The last value wins.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `dotenvlens.diagnostics.enabled` | `true` | Show warnings for missing variables. |
+| `dotenvlens.ignoredKeys` | `NODE_ENV`, `CI`, `TZ`, `HOME`, `PATH`, `PWD`, `USER`, `HOSTNAME` | Keys that never get a warning. Setting it replaces the default list. |
+| `dotenvlens.maskSecrets` | `false` | Mask secret-looking values in the hover. |
+
+<details>
+<summary><b>Which env files are read</b></summary>
+
+**Hover and warnings** use the env files nearest to the file you are editing: its own folder first, then each folder above it, up to the folder you opened. This means a `.env` inside a sub-folder such as `client/` works. In that folder, `.env.local` is read first, then `.env`, then files such as `.env.development` and `.env.production`. Template files, `.env.vault`, and `.env.keys` are never read as values.
+
+**Compare** looks in the folder you opened, or in the folder of the file you right-clicked:
 
 | Type | Names |
 | --- | --- |
@@ -82,18 +74,19 @@ Empty in .env (1)
 
 If there is more than one match, you pick from a list.
 
+</details>
+
 ## Limits
 
-Multi-line quoted values and `${VAR}` expansion are not supported. The hover and the warnings cover `process.env` only (not `import.meta.env` or other languages). The compare command from the command palette uses the first folder of a multi-root workspace.
+- Only `process.env` in JavaScript and TypeScript. Not `import.meta.env` or other languages yet.
+- Multi-line quoted values and `${VAR}` expansion are not supported.
+- In a multi-root workspace, the compare command from the command palette uses the first folder.
 
-## Design decisions
+## How it works
 
-- The parser and comparison are plain TypeScript with no VS Code dependency, so they are unit tested on their own.
+- Everything runs locally. The extension only reads your env files and makes no network calls.
+- The parser, comparison, and warning logic are plain TypeScript with no VS Code dependency, and are unit tested on their own.
 - Keys are case sensitive, like env variables on Linux and macOS.
-- Empty is reported only for keys that also exist in the template.
-- Warnings only appear when an env file exists nearby, so projects without env files see nothing.
-- The hover shows full values, because that is its purpose. Masking is one setting away for screen sharing and recording.
-- The extension only reads local env files and makes no network calls.
 
 ## Development
 
@@ -103,8 +96,4 @@ npm test
 npm run build
 ```
 
-Press F5 in VS Code to run the extension in a test window.
-
-## License
-
-MIT
+Press F5 in VS Code to run the extension in a test window. MIT license.
