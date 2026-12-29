@@ -32,9 +32,9 @@ Sharing your screen? Turn on `dotenvlens.maskSecrets` to hide values of keys lik
 
 ## Compare .env with its template
 
-Run **DotEnv Lens: Compare .env with template** from the command palette (Ctrl+Shift+P), or right-click an env file. The report opens in the **DotEnv Lens** output panel and lists key names only, never values.
+Run **DotEnv Lens: Compare .env with template** from the command palette (Ctrl+Shift+P), or right-click an env or template file. The report opens in the **DotEnv Lens** output panel and lists key names only, never values.
 
-![DotEnv Lens compare demo](images/demo.gif)
+![DotEnv Lens compare demo](images/compare-demo.gif)
 
 ```
 DotEnv Lens: .env vs .env.example
