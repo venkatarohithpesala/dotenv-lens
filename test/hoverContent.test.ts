@@ -88,8 +88,8 @@ describe('buildHover', () => {
     );
   });
 
-  it('handles a workspace with no env file', () => {
+  it('handles a file with no env file nearby', () => {
     const resolved = { found: false as const, checked: [] };
-    expect(buildHover('X', resolved, true).note).toBe('No env file found in the workspace root.');
+    expect(buildHover('X', resolved, true).note).toBe('No env file found near this file.');
   });
 });

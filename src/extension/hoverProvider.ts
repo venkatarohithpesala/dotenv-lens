@@ -2,8 +2,7 @@ import * as vscode from 'vscode';
 import { findEnvReference } from '../hover/findEnvReference';
 import { buildHover, resolveEnv, type HoverContent } from '../hover/hoverContent';
 import type { EnvStore } from './envStore';
-
-const LANGUAGES = ['javascript', 'typescript', 'javascriptreact', 'typescriptreact'];
+import { ENV_LANGUAGES } from './languages';
 
 const STATUS_STYLE: Record<HoverContent['status'], { icon: string; color?: string }> = {
   found: { icon: 'key' },
@@ -12,8 +11,8 @@ const STATUS_STYLE: Record<HoverContent['status'], { icon: string; color?: strin
 };
 
 export function registerEnvHover(store: EnvStore): vscode.Disposable {
-  return vscode.languages.registerHoverProvider(LANGUAGES, {
-    provideHover(document, position) {
+  return vscode.languages.registerHoverProvider(ENV_LANGUAGES, {
+    async provideHover(document, position) {
       const reference = findEnvReference(document.lineAt(position.line).text, position.character);
       if (!reference) {
         return undefined;
@@ -22,7 +21,8 @@ export function registerEnvHover(store: EnvStore): vscode.Disposable {
       const maskSecrets = vscode.workspace
         .getConfiguration('dotenvlens')
         .get<boolean>('maskSecrets', false);
-      const resolved = resolveEnv(reference.name, store.getEnv(), store.getTemplates());
+      const context = await store.contextFor(document.uri);
+      const resolved = resolveEnv(reference.name, context?.env ?? [], context?.templates ?? []);
       const content = buildHover(reference.name, resolved, maskSecrets);
 
       const style = STATUS_STYLE[content.status];

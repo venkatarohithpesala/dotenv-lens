@@ -50,7 +50,7 @@ export function buildHover(name: string, resolved: ResolvedEnv, maskSecrets: boo
 
   const listed = resolved.templateName ? ` It is listed in ${resolved.templateName}.` : '';
   if (resolved.checked.length === 0) {
-    return { status: 'missing', title: name, note: `No env file found in the workspace root.${listed}` };
+    return { status: 'missing', title: name, note: `No env file found near this file.${listed}` };
   }
   return {
     status: 'missing',

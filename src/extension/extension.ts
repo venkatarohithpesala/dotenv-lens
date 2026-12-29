@@ -2,9 +2,12 @@ import * as vscode from 'vscode';
 import { compareEnv } from '../compare/compareEnv';
 import { ENV_FILE_NAMES, TEMPLATE_FILE_NAMES, getFileRole } from '../compare/fileRoles';
 import { parseEnv } from '../parser/parseEnv';
+import { registerDiagnostics } from './diagnostics';
+import { addKeyToFile, ignoreKey } from './envCommands';
 import { EnvStore } from './envStore';
 import { findExistingFiles, pickFile, readText } from './findEnvFiles';
 import { registerEnvHover } from './hoverProvider';
+import { ADD_KEY_COMMAND, IGNORE_KEY_COMMAND, registerQuickFixes } from './quickFixes';
 import { showReport } from './showReport';
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -14,12 +17,15 @@ export function activate(context: vscode.ExtensionContext): void {
   );
   context.subscriptions.push(output, command);
 
-  const folder = vscode.workspace.workspaceFolders?.[0];
-  if (folder) {
-    const store = new EnvStore(folder.uri);
-    void store.load();
-    context.subscriptions.push(store, registerEnvHover(store));
-  }
+  const store = new EnvStore();
+  context.subscriptions.push(
+    store,
+    registerEnvHover(store),
+    registerDiagnostics(store),
+    registerQuickFixes(store),
+    vscode.commands.registerCommand(ADD_KEY_COMMAND, addKeyToFile),
+    vscode.commands.registerCommand(IGNORE_KEY_COMMAND, ignoreKey),
+  );
 }
 
 export function deactivate(): void {}
